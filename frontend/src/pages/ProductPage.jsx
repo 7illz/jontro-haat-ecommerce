@@ -2,7 +2,9 @@ import { useState, useEffect, useContext, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { StoreContext } from '../context/StoreContextContext';
 import { Star, ShoppingCart, User, AlertCircle } from 'lucide-react';
-import { createReview, getProduct } from '../api/productApi';
+import { createReview, getProduct, listProducts } from '../api/productApi';
+import { Badge, Button, Price, QuantityStepper, Rating, Skeleton } from '../components/ui';
+import ProductCard from '../components/ProductCard';
 
 export default function ProductPage() {
   const { id } = useParams();
@@ -10,6 +12,8 @@ export default function ProductPage() {
   
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [quantity, setQuantity] = useState(1);
+  const [related, setRelated] = useState([]);
   
   // Review Form State
   const [rating, setRating] = useState(5);
@@ -21,7 +25,10 @@ export default function ProductPage() {
   // Fetch the product from the backend
   const fetchProduct = useCallback(async () => {
     try {
-      setProduct(await getProduct(id));
+      const current = await getProduct(id);
+      setProduct(current);
+      const data = await listProducts({ category: current.category });
+      setRelated((data.products || []).filter(item => item._id !== id).slice(0, 4));
     } catch (error) {
       console.error("Error fetching product:", error);
     } finally {
@@ -55,9 +62,7 @@ export default function ProductPage() {
   };
 
   if (loading) return (
-    <div className="flex justify-center py-20">
-      <div className="w-10 h-10 border-2 border-brand-500/30 border-t-brand-500 rounded-full animate-spin" />
-    </div>
+    <div className="grid grid-cols-1 gap-6 py-8 md:grid-cols-2"><Skeleton className="aspect-square"/><div className="space-y-4"><Skeleton className="h-8 w-2/3"/><Skeleton className="h-5 w-1/3"/><Skeleton className="h-32"/></div></div>
   );
 
   if (!product) return (
@@ -71,53 +76,43 @@ export default function ProductPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       
       {/* Product Details Section */}
-      <div className="flex flex-col md:flex-row gap-10 mb-16 animate-fade-in">
+      <div className="grid gap-10 mb-16 animate-fade-in md:grid-cols-2">
         {/* Product Image */}
-        <div className="md:w-1/2">
-          <div className="relative rounded-2xl overflow-hidden glass group">
+        <div>
+          <div className="relative aspect-square rounded-3xl overflow-hidden border border-border bg-surface-raised group cursor-zoom-in">
             <img 
               src={product.image} 
               alt={product.name} 
-              className="w-full object-cover group-hover:scale-105 transition-transform duration-500" 
+              className="h-full w-full object-cover group-hover:scale-110 transition-transform duration-700"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-gray-950/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
           </div>
         </div>
 
         {/* Product Info */}
-        <div className="md:w-1/2 flex flex-col justify-center">
+        <div className="flex flex-col self-start md:sticky md:top-24">
           <div className="text-sm text-brand-400 font-bold tracking-wider uppercase mb-2">{product.category}</div>
           <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-100 mb-4">{product.name}</h1>
           
-          <div className="flex items-center mb-6">
-            <div className="flex items-center mr-3">
-              {[...Array(5)].map((_, i) => (
-                <Star key={i} className={`h-5 w-5 ${i < Math.round(product.rating || 0) ? 'text-yellow-400 fill-current' : 'text-gray-700'}`} />
-              ))}
-            </div>
-            <span className="text-gray-500 font-medium">({product.numReviews || 0} reviews)</span>
-          </div>
+          <Rating value={product.rating} count={product.numReviews} className="mb-6" />
           
-          <p className="text-3xl font-bold text-gray-100 mb-6">৳{product.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+          <Price amount={product.price} className="mb-6 [&>span:first-child]:text-3xl" />
           <p className="text-gray-400 mb-8 leading-relaxed">{product.description}</p>
           
           <div className="mb-8">
-            <span className={`inline-flex items-center px-4 py-1.5 rounded-full text-sm font-bold ${product.countInStock > 0 ? 'bg-green-500/10 text-green-400 border border-green-500/20' : 'bg-red-500/10 text-red-400 border border-red-500/20'}`}>
-              <div className={`w-1.5 h-1.5 rounded-full mr-2 ${product.countInStock > 0 ? 'bg-green-400' : 'bg-red-400'}`} />
-              {product.countInStock > 0 ? `In Stock (${product.countInStock} available)` : 'Out of Stock'}
-            </span>
+            <Badge variant={product.countInStock > 0 ? 'success' : 'danger'}>{product.countInStock > 0 ? `In stock · ${product.countInStock} available` : 'Out of stock'}</Badge>
           </div>
-
-          <button 
-            onClick={() => addToCart(product)}
+          <div className="flex gap-3"><QuantityStepper value={quantity} max={product.countInStock || 1} onChange={setQuantity} disabled={product.countInStock === 0} />
+          <Button className="h-11 flex-1"
+            onClick={() => addToCart({ ...product, qty: quantity })}
             disabled={product.countInStock === 0}
-            className={`w-full flex justify-center items-center py-4 px-8 rounded-xl text-lg font-bold transition-all duration-300 ${product.countInStock === 0 ? 'bg-white/5 text-gray-600 cursor-not-allowed' : 'btn-gradient text-white'}`}
           >
             <ShoppingCart className="mr-2 h-6 w-6" />
             {product.countInStock === 0 ? 'Out of Stock' : 'Add to Cart'}
-          </button>
+          </Button></div>
         </div>
       </div>
+      {related.length > 0 && <section className="mt-16"><h2 className="font-display text-3xl mb-6">You may also like</h2><div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{related.map(item => <ProductCard key={item._id} product={item} onAdd={addToCart} />)}</div></section>}
 
       <hr className="border-white/5 mb-12" />
 

@@ -1,244 +1,53 @@
-import { useState, useEffect, useContext } from 'react';
-import { Link } from 'react-router-dom';
-import { Star, ShoppingCart, Filter, ArrowDownUp } from 'lucide-react';
+import { useContext, useEffect, useMemo, useState } from 'react';
+import { ArrowRight, Filter, Grid2X2, List, RotateCcw, ShieldCheck, SlidersHorizontal, Truck } from 'lucide-react';
 import { StoreContext } from '../context/StoreContextContext';
 import { listProducts } from '../api/productApi';
+import ProductCard from '../components/ProductCard';
+import { Badge, Button, Card, Select, Skeleton } from '../components/ui';
 
-// Shimmer Loading Skeleton for Product Cards
-const ProductSkeleton = () => (
-  <div className="glass rounded-2xl overflow-hidden">
-    <div className="h-64 shimmer" />
-    <div className="p-5 space-y-3">
-      <div className="h-3 w-20 shimmer rounded-full" />
-      <div className="h-5 w-3/4 shimmer rounded-full" />
-      <div className="h-3 w-24 shimmer rounded-full" />
-      <div className="flex justify-between items-center pt-2">
-        <div className="h-6 w-16 shimmer rounded-full" />
-        <div className="h-10 w-10 shimmer rounded-full" />
-      </div>
-    </div>
-  </div>
-);
+const PER_PAGE = 12;
+const categoryIcons = ['⌚', '🎧', '💻', '📱', '⌨️', '📷'];
 
 export default function HomePage() {
-  const { searchQuery, addToCart } = useContext(StoreContext);
-  
-  // Local state for our filters and products
+  const { searchQuery, addToCart, showToast } = useContext(StoreContext);
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
-  const [selectedCategory, setSelectedCategory] = useState('');
-  const [sortOrder, setSortOrder] = useState('newest');
+  const [category, setCategory] = useState('');
+  const [sort, setSort] = useState('newest');
   const [loading, setLoading] = useState(true);
-
-  // Slider state
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const slides = [
-    { id: 1, image: '/images/hero_slide_1.png', label: 'Pro Gaming Gear', desc: 'Up to 40% Off' },
-    { id: 2, image: '/images/hero_slide_2.png', label: 'Premium Watches', desc: 'New Arrivals' },
-    { id: 3, image: '/images/hero_slide_3.png', label: 'Sleek Laptops', desc: 'Starting at ৳124,990' }
-  ];
+  const [error, setError] = useState('');
+  const [view, setView] = useState('grid');
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [page, setPage] = useState(1);
+  const [wishes, setWishes] = useState(() => JSON.parse(localStorage.getItem('wishlist') || '[]'));
 
   useEffect(() => {
-    const slideInterval = setInterval(() => {
-      setCurrentSlide(prev => (prev + 1) % slides.length);
-    }, 4000);
-    return () => clearInterval(slideInterval);
-  }, [slides.length]);
+    let active = true;
+    const timer = setTimeout(() => { setLoading(true); setError(''); listProducts({ keyword: searchQuery, category, sort }).then(data => { if (!active) return; setProducts(data.products || []); setCategories(data.categories || []); setPage(1); }).catch(() => active && setError('We could not load the catalog. Please try again.')).finally(() => active && setLoading(false)); }, searchQuery ? 250 : 0);
+    return () => { active = false; clearTimeout(timer); };
+  }, [searchQuery, category, sort]);
 
-  // Fetch products whenever search, category, or sort changes
-  useEffect(() => {
-    const fetchProducts = async () => {
-      setLoading(true);
-      try {
-        const data = await listProducts({ keyword: searchQuery, category: selectedCategory, sort: sortOrder });
-        
-        // Update our state with data from the new controller
-        setProducts(data.products || []);
-        if (data.categories) {
-          setCategories(data.categories);
-        }
-      } catch (error) {
-        console.error("Error fetching products:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
+  const pages = Math.max(1, Math.ceil(products.length / PER_PAGE));
+  const visible = useMemo(() => products.slice((page - 1) * PER_PAGE, page * PER_PAGE), [products, page]);
+  const toggleWish = (id) => { const next = wishes.includes(id) ? wishes.filter(item => item !== id) : [...wishes, id]; setWishes(next); localStorage.setItem('wishlist', JSON.stringify(next)); showToast?.(next.includes(id) ? 'Saved to wishlist' : 'Removed from wishlist'); };
+  const clear = () => { setCategory(''); setSort('newest'); setPage(1); };
 
-    // Load the initial catalog immediately. Debounce only active search input so
-    // the first visit does not pay an unnecessary fixed 300 ms delay.
-    const delay = searchQuery ? 300 : 0;
-    const delayDebounceFn = setTimeout(() => {
-      fetchProducts();
-    }, delay);
+  return <div className="space-y-16">
+    {!searchQuery && <>
+      <section className="relative overflow-hidden rounded-3xl bg-[#123e35] px-6 py-12 text-white shadow-overlay sm:px-10 lg:grid lg:grid-cols-[1.1fr_.9fr] lg:items-center lg:px-14 lg:py-16">
+        <div className="relative z-10 max-w-2xl"><Badge className="mb-5 bg-white/10 text-white">Curated technology · Delivered across Bangladesh</Badge><h1 className="font-display text-4xl leading-[1.05] sm:text-5xl lg:text-6xl">Better technology,<br/><span className="text-[#f2c46d]">chosen with care.</span></h1><p className="mt-5 max-w-xl text-base leading-7 text-white/75 sm:text-lg">Discover practical electronics and accessories with honest pricing, dependable support, and no unnecessary noise.</p><a href="#catalog" className="mt-8 inline-flex h-12 items-center gap-2 rounded-xl bg-white px-6 font-semibold text-[#123e35] transition hover:-translate-y-0.5">Explore the collection <ArrowRight className="size-4" /></a></div>
+        <div className="relative mt-10 min-h-56 lg:mt-0"><div className="absolute inset-4 rotate-3 rounded-[2rem] bg-[#f2c46d]/20"/><img src="/images/hero_slide_1.png" alt="Featured technology collection" className="relative mx-auto aspect-[4/3] max-h-80 w-full rounded-[2rem] object-cover shadow-overlay" /></div>
+      </section>
+      <section><div className="mb-6 flex items-end justify-between"><div><p className="text-xs font-semibold uppercase tracking-[.2em] text-primary">Browse by need</p><h2 className="mt-2 font-display text-3xl">Featured categories</h2></div></div><div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">{categories.slice(0,6).map((item,i) => <button key={item} onClick={() => { setCategory(item); document.querySelector('#catalog')?.scrollIntoView(); }} className="ui-focus rounded-2xl border border-border bg-surface-raised p-5 text-left shadow-xs transition hover:-translate-y-1 hover:shadow-card"><span className="text-2xl" aria-hidden="true">{categoryIcons[i]}</span><span className="mt-4 block text-sm font-semibold">{item}</span></button>)}</div></section>
+      <section className="grid gap-4 md:grid-cols-3"><Card className="p-6 md:col-span-2"><Badge variant="warning">Weekly edit</Badge><h2 className="mt-4 font-display text-3xl">Fresh arrivals for work, play and everyday life.</h2><p className="mt-2 max-w-xl text-sm leading-6 text-foreground-muted">New products are added regularly from the same trusted catalog you already shop.</p></Card><Card className="flex flex-col justify-between bg-primary p-6 text-primary-foreground"><span className="text-sm font-semibold">Simple value</span><div><p className="font-display text-4xl">৳</p><p className="mt-2 text-sm opacity-80">Clear BDT pricing at every step.</p></div></Card></section>
+      <section className="grid gap-3 sm:grid-cols-3">{[[Truck,'Nationwide delivery','Reliable delivery throughout Bangladesh'],[RotateCcw,'Straightforward support','Help when a purchase needs attention'],[ShieldCheck,'Secure checkout','Protected account and order details']].map(([Icon,title,text]) => <Card key={title} className="flex gap-4 p-5"><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary"><Icon className="size-5" /></span><div><h3 className="font-semibold">{title}</h3><p className="mt-1 text-sm text-foreground-muted">{text}</p></div></Card>)}</section>
+    </>}
 
-    return () => clearTimeout(delayDebounceFn);
-  }, [searchQuery, selectedCategory, sortOrder]);
-
-  return (
-    <div>
-      {/* Hero Section with Animated Gradient Mesh */}
-      <div className="halloween-hero relative rounded-3xl overflow-hidden mb-12 shadow-2xl shadow-brand-900/20">
-        <div className="gradient-mesh relative px-8 py-16 sm:px-16 sm:py-24 lg:py-20 flex flex-col lg:flex-row items-center justify-between gap-12">
-          <div className="hero-fog" aria-hidden="true" />
-          <span className="halloween-bat top-[18%] left-[48%]" aria-hidden="true" />
-          <span className="halloween-bat top-[31%] left-[57%] scale-75" style={{ animationDelay: '1.7s' }} aria-hidden="true" />
-          <span className="halloween-pumpkin bottom-5 left-7 scale-75" aria-hidden="true" />
-          <span className="halloween-pumpkin bottom-7 right-[46%] scale-50 opacity-50" aria-hidden="true" />
-          {/* Floating particle decorations */}
-          <div className="absolute top-10 right-10 w-32 h-32 bg-brand-500/10 rounded-full blur-3xl animate-float" />
-          <div className="absolute bottom-10 left-1/3 w-40 h-40 bg-accent-500/10 rounded-full blur-3xl animate-float" style={{ animationDelay: '2s' }} />
-          <div className="absolute top-1/2 right-1/4 w-24 h-24 bg-brand-400/10 rounded-full blur-2xl animate-float" style={{ animationDelay: '4s' }} />
-          
-          <div className="relative z-10 lg:w-1/2">
-            <div className="inline-flex items-center px-3 py-1 rounded-full bg-brand-500/10 border border-brand-400/30 text-brand-200 text-sm font-medium mb-6 backdrop-blur-sm shadow-[0_0_22px_rgba(249,115,22,0.12)]">
-              <div className="w-1.5 h-1.5 bg-accent-400 rounded-full mr-2 animate-pulse" />
-              Midnight Market · New Arrivals
-            </div>
-            <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl mb-4">
-              <span className="gradient-text">Next-Gen Tech</span>
-              <br />
-              <span className="text-white">& Gear</span>
-            </h1>
-            <p className="max-w-xl text-lg text-gray-400 mb-8">
-              Upgrade your lifestyle with our premium selection of electronics, wearables, and accessories. Fast shipping guaranteed.
-            </p>
-            <Link to="/" className="btn-gradient px-8 py-3.5 text-white inline-flex items-center gap-2 text-sm">
-              <ShoppingCart className="h-4 w-4" />
-              Shop Now
-            </Link>
-          </div>
-
-          {/* Right Slider */}
-          <div className="relative z-10 lg:w-1/2 w-full max-w-lg">
-            <div className="relative w-full aspect-video sm:aspect-[4/3] lg:aspect-square rounded-3xl overflow-hidden border border-white/10 shadow-2xl group">
-              {slides.map((slide, index) => (
-                <div 
-                  key={slide.id}
-                  className={`absolute inset-0 transition-opacity duration-1000 ${index === currentSlide ? 'opacity-100 z-10' : 'opacity-0 z-0'}`}
-                >
-                  <img src={slide.image} alt={slide.label} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
-                  {/* Overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-gray-950/90 via-gray-900/40 to-transparent flex flex-col justify-end p-6 sm:p-8">
-                    <h3 className="text-2xl font-bold text-white mb-1">{slide.label}</h3>
-                    <p className="text-brand-400 font-medium">{slide.desc}</p>
-                  </div>
-                </div>
-              ))}
-              
-              {/* Slider Dots */}
-              <div className="absolute bottom-6 left-0 right-0 z-20 flex justify-center space-x-2">
-                {slides.map((_, index) => (
-                  <button 
-                    key={index} 
-                    onClick={() => setCurrentSlide(index)}
-                    className={`h-2 rounded-full transition-all duration-300 ${index === currentSlide ? 'w-6 bg-brand-400' : 'w-2 bg-white/40 hover:bg-white/70'}`}
-                  />
-                ))}
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </div>
-
-      {/* Filter & Sort Controls Bar */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 space-y-4 md:space-y-0 glass p-4 rounded-2xl">
-        <h2 className="text-xl font-bold tracking-tight text-gray-100">
-          {searchQuery ? `Search Results for "${searchQuery}"` : 'All Products'}
-        </h2>
-        
-        <div className="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-4 w-full md:w-auto">
-          
-          {/* Category Filter */}
-          <div className="relative flex items-center">
-            <Filter className="absolute left-3 w-4 h-4 text-gray-500" />
-            <select 
-              value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
-              className="pl-9 pr-8 py-2.5 w-full sm:w-48 bg-white/5 border border-white/10 text-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/40 appearance-none cursor-pointer transition-all"
-            >
-              <option value="" className="bg-gray-900">All Categories</option>
-              {categories.map((cat, index) => (
-                <option key={index} value={cat} className="bg-gray-900">{cat}</option>
-              ))}
-            </select>
-          </div>
-
-          {/* Sort Filter */}
-          <div className="relative flex items-center">
-            <ArrowDownUp className="absolute left-3 w-4 h-4 text-gray-500" />
-            <select 
-              value={sortOrder}
-              onChange={(e) => setSortOrder(e.target.value)}
-              className="pl-9 pr-8 py-2.5 w-full sm:w-48 bg-white/5 border border-white/10 text-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/40 appearance-none cursor-pointer transition-all"
-            >
-              <option value="newest" className="bg-gray-900">Newest Arrivals</option>
-              <option value="lowest" className="bg-gray-900">Price: Low to High</option>
-              <option value="highest" className="bg-gray-900">Price: High to Low</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      {/* Loading State or Empty State */}
-      {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {[...Array(8)].map((_, i) => <ProductSkeleton key={i} />)}
-        </div>
-      ) : products.length === 0 ? (
-        <div className="text-center py-20 glass rounded-2xl">
-          <h3 className="text-xl font-bold text-gray-200 mb-2">No products found</h3>
-          <p className="text-gray-500">Try adjusting your search or filters.</p>
-          <button 
-            onClick={() => { setSelectedCategory(''); setSortOrder('newest'); }}
-            className="mt-4 text-brand-400 font-medium hover:text-brand-300 transition-colors"
-          >
-            Clear Filters
-          </button>
-        </div>
-      ) : (
-        /* Product Grid */
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {products.map((product, index) => (
-            <div 
-              key={product._id} 
-              className="product-card glass rounded-2xl overflow-hidden hover:-translate-y-1 transition-all duration-300 group fade-in-up"
-              style={{ animationDelay: `${index * 0.06}s` }}
-            >
-              <Link to={`/product/${product._id}`}>
-                <div className="relative h-64 bg-white/5 overflow-hidden">
-                  <img src={product.image} alt={product.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                  {product.countInStock === 0 && (
-                    <div className="absolute top-3 left-3 bg-red-500/90 backdrop-blur-sm text-white text-xs font-bold px-3 py-1 rounded-full">
-                      Out of Stock
-                    </div>
-                  )}
-                </div>
-              </Link>
-              <div className="p-5">
-                <div className="text-xs text-brand-400 font-semibold mb-1 uppercase tracking-wider">{product.category}</div>
-                <Link to={`/product/${product._id}`}>
-                  <h3 className="text-base font-semibold text-gray-100 hover:text-brand-400 line-clamp-1 transition-colors duration-200">{product.name}</h3>
-                </Link>
-                <div className="flex items-center mt-1.5 mb-3 text-sm text-gray-500">
-                  <Star className="h-4 w-4 text-yellow-400 fill-current mr-1" />
-                  {product.rating} ({product.numReviews})
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-xl font-bold text-gray-100">৳{product.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                  <button 
-                    onClick={() => addToCart(product)}
-                    disabled={product.countInStock === 0}
-                    className={`p-2.5 rounded-xl transition-all duration-300 ${product.countInStock === 0 ? 'bg-white/5 text-gray-600 cursor-not-allowed' : 'bg-brand-600/20 text-brand-300 border border-brand-400/20 hover:bg-gradient-to-r hover:from-brand-600 hover:to-haunt-600 hover:text-white hover:shadow-lg hover:shadow-brand-500/20'}`}
-                  >
-                    <ShoppingCart className="h-5 w-5" />
-                  </button>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
+    <section id="catalog" className="scroll-mt-24">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-[.2em] text-primary">The catalog</p><h2 className="mt-2 font-display text-3xl sm:text-4xl">{searchQuery ? `Results for “${searchQuery}”` : category || 'Shop all products'}</h2><p className="mt-2 text-sm text-foreground-muted">{products.length} products</p></div><div className="flex gap-2"><Button variant="secondary" className="lg:hidden" onClick={() => setFiltersOpen(!filtersOpen)}><SlidersHorizontal className="size-4" />Filters</Button><div className="flex rounded-xl border border-border bg-surface p-1"><button onClick={() => setView('grid')} className={`ui-focus grid size-9 place-items-center rounded-lg ${view === 'grid' ? 'bg-surface-muted text-primary' : 'text-foreground-muted'}`} aria-label="Grid view"><Grid2X2 className="size-4" /></button><button onClick={() => setView('list')} className={`ui-focus grid size-9 place-items-center rounded-lg ${view === 'list' ? 'bg-surface-muted text-primary' : 'text-foreground-muted'}`} aria-label="List view"><List className="size-4" /></button></div></div></div>
+      <div className={`mb-6 grid gap-3 rounded-2xl border border-border bg-surface-raised p-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto] ${filtersOpen ? '' : 'hidden lg:grid'}`}><Select label="Category" value={category} onChange={e => setCategory(e.target.value)}><option value="">All categories</option>{categories.map(item => <option key={item}>{item}</option>)}</Select><Select label="Sort by" value={sort} onChange={e => setSort(e.target.value)}><option value="newest">Newest arrivals</option><option value="lowest">Price: low to high</option><option value="highest">Price: high to low</option></Select><Button variant="ghost" className="self-end" onClick={clear}><Filter className="size-4" />Clear</Button></div>
+      {loading ? <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{Array.from({length:8},(_,i) => <Skeleton key={i} className="h-80" />)}</div> : error ? <Card className="p-12 text-center"><h3 className="font-display text-2xl">Catalog unavailable</h3><p className="mt-2 text-foreground-muted">{error}</p><Button className="mt-5" onClick={() => setSort(sort)}>Try again</Button></Card> : !visible.length ? <Card className="p-12 text-center"><h3 className="font-display text-2xl">No matching products</h3><p className="mt-2 text-foreground-muted">Try another category or a broader search.</p><Button variant="secondary" className="mt-5" onClick={clear}>Clear filters</Button></Card> : <div className={view === 'grid' ? 'grid grid-cols-2 gap-4 lg:grid-cols-4' : 'grid gap-4 md:grid-cols-2'}>{visible.map(product => <ProductCard key={product._id} product={product} view={view} onAdd={addToCart} wished={wishes.includes(product._id)} onWish={toggleWish} />)}</div>}
+      {pages > 1 && <nav className="mt-8 flex justify-center gap-2" aria-label="Catalog pages">{Array.from({length:pages},(_,i) => <button key={i} onClick={() => {setPage(i+1); document.querySelector('#catalog')?.scrollIntoView();}} className={`ui-focus grid size-10 place-items-center rounded-xl text-sm font-semibold ${page === i+1 ? 'bg-primary text-primary-foreground' : 'border border-border bg-surface-raised'}`}>{i+1}</button>)}</nav>}
+    </section>
+  </div>;
 }

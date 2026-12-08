@@ -7,9 +7,36 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        sans: ['Inter', 'Noto Sans Bengali', 'system-ui', '-apple-system', 'sans-serif'],
+        display: ['DM Serif Display', 'Noto Serif Bengali', 'Georgia', 'serif'],
       },
       colors: {
+        canvas: 'rgb(var(--color-canvas) / <alpha-value>)',
+        surface: {
+          DEFAULT: 'rgb(var(--color-surface) / <alpha-value>)',
+          raised: 'rgb(var(--color-surface-raised) / <alpha-value>)',
+          muted: 'rgb(var(--color-surface-muted) / <alpha-value>)',
+        },
+        foreground: {
+          DEFAULT: 'rgb(var(--color-foreground) / <alpha-value>)',
+          secondary: 'rgb(var(--color-foreground-secondary) / <alpha-value>)',
+          muted: 'rgb(var(--color-foreground-muted) / <alpha-value>)',
+        },
+        border: {
+          DEFAULT: 'rgb(var(--color-border) / <alpha-value>)',
+          strong: 'rgb(var(--color-border-strong) / <alpha-value>)',
+        },
+        primary: {
+          DEFAULT: 'rgb(var(--color-primary) / <alpha-value>)',
+          hover: 'rgb(var(--color-primary-hover) / <alpha-value>)',
+          strong: 'rgb(var(--color-primary-strong) / <alpha-value>)',
+          soft: 'rgb(var(--color-primary-soft) / <alpha-value>)',
+          foreground: 'rgb(var(--color-primary-foreground) / <alpha-value>)',
+        },
+        success: { DEFAULT: 'rgb(var(--color-success) / <alpha-value>)', soft: 'rgb(var(--color-success-soft) / <alpha-value>)' },
+        warning: { DEFAULT: 'rgb(var(--color-warning) / <alpha-value>)', strong: 'rgb(var(--color-warning-strong) / <alpha-value>)', soft: 'rgb(var(--color-warning-soft) / <alpha-value>)' },
+        danger: { DEFAULT: 'rgb(var(--color-danger) / <alpha-value>)', soft: 'rgb(var(--color-danger-soft) / <alpha-value>)' },
+        overlay: 'rgb(var(--color-overlay) / <alpha-value>)',
         gray: {
           50:  '#fffaf0',
           100: '#f8eedf',
@@ -74,13 +101,14 @@ export default {
           500: '#8b5cf6',
           600: '#7c3aed',
         },
-        surface: {
-          50:  'rgba(255, 255, 255, 0.03)',
-          100: 'rgba(255, 255, 255, 0.05)',
-          200: 'rgba(255, 255, 255, 0.08)',
-          300: 'rgba(255, 255, 255, 0.12)',
-          400: 'rgba(255, 255, 255, 0.16)',
-        },
+      },
+      spacing: { 13: '3.25rem', 18: '4.5rem', 22: '5.5rem' },
+      borderRadius: { '2xl': '1rem', '3xl': '1.25rem' },
+      boxShadow: {
+        xs: '0 1px 2px rgb(15 23 42 / 0.05)',
+        soft: '0 6px 18px rgb(15 23 42 / 0.09)',
+        card: '0 12px 32px rgb(15 23 42 / 0.08)',
+        overlay: '0 24px 64px rgb(15 23 42 / 0.22)',
       },
       animation: {
         'fade-in': 'fadeIn 0.5s ease-out forwards',

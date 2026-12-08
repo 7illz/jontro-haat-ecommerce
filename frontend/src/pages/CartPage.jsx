@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { StoreContext } from '../context/StoreContextContext';
 import { Trash2, ShoppingBag, ArrowRight, Tag } from 'lucide-react';
 import { applyCoupon } from '../api/couponApi';
+import { Button, Card, Price, QuantityStepper } from '../components/ui';
 
 export default function CartPage() {
   const navigate = useNavigate();
@@ -58,24 +59,24 @@ export default function CartPage() {
   if (cartItems.length === 0) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-20 text-center">
-        <div className="glass rounded-2xl p-12 flex flex-col items-center animate-fade-in">
+        <Card className="rounded-3xl p-12 flex flex-col items-center animate-fade-in">
           <div className="w-24 h-24 rounded-full bg-brand-600/10 flex items-center justify-center mb-6">
             <ShoppingBag className="w-12 h-12 text-brand-400" />
           </div>
           <h2 className="text-3xl font-extrabold text-gray-100 mb-4">Your cart is empty</h2>
           <p className="text-gray-500 mb-8">Looks like you haven't added any tech gear to your cart yet.</p>
-          <Link to="/" className="btn-gradient text-white px-8 py-3 inline-flex items-center gap-2">
+          <Link to="/" className="rounded-xl bg-primary text-primary-foreground px-8 py-3 inline-flex items-center gap-2 font-semibold">
             Start Shopping
             <ArrowRight className="h-4 w-4" />
           </Link>
-        </div>
+        </Card>
       </div>
     );
   }
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <h1 className="text-3xl font-extrabold text-gray-100 mb-8 animate-fade-in">Shopping Cart</h1>
+      <p className="text-xs font-semibold uppercase tracking-[.2em] text-primary">Your selection</p><h1 className="font-display text-4xl text-gray-100 mb-8 animate-fade-in">Shopping cart</h1>
 
       <div className="flex flex-col lg:flex-row gap-8">
         
@@ -93,23 +94,11 @@ export default function CartPage() {
                 <Link to={`/product/${item._id}`} className="text-base font-bold text-gray-100 hover:text-brand-400 line-clamp-1 transition-colors">
                   {item.name}
                 </Link>
-                <div className="text-brand-400 font-bold mt-1">৳{item.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+              <Price amount={item.price} className="mt-1 [&>span:first-child]:text-lg" />
               </div>
 
               {/* Quantity Selector */}
-              <div className="flex items-center bg-white/5 rounded-xl border border-white/10 p-1">
-                <select
-                  value={item.qty || 1}
-                  onChange={(e) => addToCart({ ...item, qty: Number(e.target.value) })}
-                  className="bg-transparent font-medium text-gray-300 outline-none p-2 cursor-pointer"
-                >
-                  {[...Array(item.countInStock).keys()].map((x) => (
-                    <option key={x + 1} value={x + 1} className="bg-gray-900">
-                      {x + 1}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <QuantityStepper value={item.qty || 1} max={item.countInStock} onChange={(qty) => addToCart({ ...item, qty })} />
 
               {/* Remove Button */}
               <button 
@@ -178,13 +167,13 @@ export default function CartPage() {
             </div>
 
             {/* Checkout Button */}
-            <button 
+            <Button
               onClick={checkoutHandler}
-              className="w-full btn-gradient text-white py-4 text-lg flex justify-center items-center"
+              className="w-full h-14 text-base"
             >
               Proceed to Checkout
               <ArrowRight className="w-5 h-5 ml-2" />
-            </button>
+            </Button>
           </div>
         </div>
 

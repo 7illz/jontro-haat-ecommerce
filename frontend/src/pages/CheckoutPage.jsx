@@ -104,7 +104,7 @@ export default function CheckoutPage() {
         </div>
       )}
 
-      <h1 className="text-3xl font-bold text-gray-100 mb-8">Checkout</h1>
+      <div className="mb-8"><p className="text-xs font-semibold uppercase tracking-[.2em] text-primary">Secure checkout</p><h1 className="mt-2 font-display text-4xl text-gray-100">Complete your order</h1><ol className="mt-6 flex max-w-lg items-center text-xs font-semibold text-foreground-muted" aria-label="Checkout progress"><li className="text-primary">1 · Delivery</li><li className="mx-3 h-px flex-1 bg-border"/><li className="text-primary">2 · Payment</li><li className="mx-3 h-px flex-1 bg-border"/><li>3 · Confirmation</li></ol></div>
       
       <div className="lg:flex lg:space-x-8">
         {/* Left Side: Forms */}
@@ -129,7 +129,7 @@ export default function CheckoutPage() {
                   value={shippingAddress.address} 
                   onChange={handleChange} 
                   className="input-dark" 
-                  placeholder="123 Main St" 
+                  placeholder="House, road, area"
                 />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -143,7 +143,7 @@ export default function CheckoutPage() {
                     value={shippingAddress.city} 
                     onChange={handleChange} 
                     className="input-dark" 
-                    placeholder="New York" 
+                    placeholder="Dhaka"
                   />
                 </div>
                 <div>
@@ -170,7 +170,7 @@ export default function CheckoutPage() {
                   value={shippingAddress.country} 
                   onChange={handleChange} 
                   className="input-dark" 
-                  placeholder="United States" 
+                  placeholder="Bangladesh"
                 />
               </div>
             </form>
@@ -205,7 +205,7 @@ export default function CheckoutPage() {
                   onChange={(e) => setPaymentMethod(e.target.value)} 
                   className="h-4 w-4 text-brand-600 focus:ring-brand-500 border-gray-600 bg-gray-800" 
                 />
-                <span className="ml-3 font-medium text-gray-200">Online Payment (pending confirmation)</span>
+                <span className="ml-3 font-medium text-gray-200">Online Payment · bKash / Nagad (pending confirmation)</span>
               </label>
             </div>
           </div>

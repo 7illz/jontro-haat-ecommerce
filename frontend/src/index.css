@@ -2,11 +2,62 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --color-canvas: 248 248 245;
+  --color-surface: 255 255 252;
+  --color-surface-raised: 255 255 255;
+  --color-surface-muted: 239 240 235;
+  --color-foreground: 22 30 28;
+  --color-foreground-secondary: 64 74 71;
+  --color-foreground-muted: 105 115 112;
+  --color-border: 222 226 221;
+  --color-border-strong: 190 198 193;
+  --color-primary: 18 101 87;
+  --color-primary-hover: 13 82 70;
+  --color-primary-strong: 10 67 57;
+  --color-primary-soft: 220 239 234;
+  --color-primary-foreground: 255 255 255;
+  --color-success: 21 128 61;
+  --color-success-soft: 220 252 231;
+  --color-warning: 217 138 10;
+  --color-warning-strong: 146 85 5;
+  --color-warning-soft: 254 243 199;
+  --color-danger: 190 24 48;
+  --color-danger-soft: 255 228 230;
+  --color-overlay: 15 23 42;
+}
+
+:root[data-theme='dark'] {
+  --color-canvas: 14 19 18;
+  --color-surface: 19 26 24;
+  --color-surface-raised: 25 33 31;
+  --color-surface-muted: 35 45 42;
+  --color-foreground: 241 245 242;
+  --color-foreground-secondary: 196 205 200;
+  --color-foreground-muted: 145 158 151;
+  --color-border: 52 65 61;
+  --color-border-strong: 76 91 86;
+  --color-primary: 73 185 158;
+  --color-primary-hover: 94 202 175;
+  --color-primary-strong: 137 221 199;
+  --color-primary-soft: 23 69 59;
+  --color-primary-foreground: 7 35 30;
+  --color-success: 74 222 128;
+  --color-success-soft: 20 66 42;
+  --color-warning: 251 191 36;
+  --color-warning-strong: 253 211 77;
+  --color-warning-soft: 72 50 15;
+  --color-danger: 251 113 133;
+  --color-danger-soft: 76 27 38;
+  --color-overlay: 0 0 0;
+}
+
 @layer base {
   html {
-    color-scheme: dark;
-    background: #09060d;
+    background: rgb(var(--color-canvas));
   }
+
+  html { scroll-behavior: smooth; }
 
   body {
     @apply bg-gray-950 text-gray-100 font-sans antialiased;
@@ -26,6 +77,10 @@
   textarea {
     -webkit-tap-highlight-color: transparent;
   }
+
+  button, input, select, textarea { font: inherit; }
+
+  img { max-width: 100%; }
 
   :focus-visible {
     outline: 2px solid #fb923c;
@@ -51,6 +106,13 @@
   ::selection {
     background: rgba(249, 115, 22, 0.45);
     color: #fffaf0;
+  }
+}
+
+@layer utilities {
+  .ui-focus:focus-visible {
+    outline: 2px solid rgb(var(--color-primary));
+    outline-offset: 3px;
   }
 }
 
@@ -316,3 +378,19 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Compatibility while legacy screens adopt the semantic primitives. */
+.glass, .glass-strong, .admin-panel { background: rgb(var(--color-surface-raised) / .94); border: 1px solid rgb(var(--color-border)); box-shadow: 0 12px 32px rgb(15 23 42 / .08); backdrop-filter: blur(16px); }
+.storefront-shell, .admin-shell { background: rgb(var(--color-canvas)); color: rgb(var(--color-foreground)); }
+.halloween-nav { background: rgb(var(--color-surface) / .92); border-color: rgb(var(--color-border)); box-shadow: 0 4px 20px rgb(15 23 42 / .08); }
+.cobweb, .halloween-bat, .halloween-pumpkin, .hero-fog { display: none; }
+.gradient-mesh { background: #123e35; }
+.gradient-text { background: none; -webkit-text-fill-color: currentColor; color: rgb(var(--color-primary)); }
+.btn-gradient { background: rgb(var(--color-primary)); border-color: transparent; box-shadow: 0 6px 18px rgb(15 23 42 / .09); }
+.btn-gradient:hover { background: rgb(var(--color-primary-hover)); box-shadow: 0 10px 24px rgb(15 23 42 / .12); }
+.input-dark { background: rgb(var(--color-surface)); border-color: rgb(var(--color-border)); color: rgb(var(--color-foreground)); }
+[data-theme='light'] .text-gray-100, [data-theme='light'] .text-gray-200, [data-theme='light'] .text-gray-300 { color: rgb(var(--color-foreground)); }
+[data-theme='light'] .text-gray-400, [data-theme='light'] .text-gray-500, [data-theme='light'] .text-gray-600 { color: rgb(var(--color-foreground-muted)); }
+[data-theme='light'] .bg-gray-950, [data-theme='light'] .bg-gray-900 { background-color: rgb(var(--color-canvas)); }
+[data-theme='light'] .border-gray-800, [data-theme='light'] .border-white\/10, [data-theme='light'] .border-white\/5 { border-color: rgb(var(--color-border)); }
+[data-theme='light'] .bg-white\/5 { background-color: rgb(var(--color-surface-muted)); }
