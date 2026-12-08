@@ -4,7 +4,7 @@ import { Badge, Price, Rating } from './ui';
 
 export default function ProductCard({ product, onAdd, view = 'grid', wished = false, onWish }) {
   const soldOut = product.countInStock === 0;
-  return <article className={`group overflow-hidden rounded-2xl border border-border bg-surface-raised shadow-card transition duration-300 hover:-translate-y-1 hover:border-border-strong ${view === 'list' ? 'flex' : ''}`}>
+  return <article data-testid="product-card" className={`group overflow-hidden rounded-2xl border border-border bg-surface-raised shadow-card transition duration-300 hover:-translate-y-1 hover:border-border-strong ${view === 'list' ? 'flex' : ''}`}>
     <Link to={`/product/${product._id}`} className={`relative block overflow-hidden bg-surface-muted ${view === 'list' ? 'w-36 shrink-0 sm:w-52' : 'aspect-[4/3]'}`}>
       <img src={product.image} alt={product.name} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
       {soldOut && <Badge variant="danger" className="absolute left-3 top-3">Out of stock</Badge>}

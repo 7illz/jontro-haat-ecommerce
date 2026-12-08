@@ -22,7 +22,7 @@ async function gotoHomepageAndWaitForProducts(page: import('@playwright/test').P
 
   // Wait for at least one product name heading to appear.
   // Product cards render: <h3 class="text-base font-semibold...">{product.name}</h3>
-  await page.locator('h3.font-semibold').first().waitFor({ state: 'visible', timeout: 15_000 });
+  await page.locator('[data-testid="product-card"] h3').first().waitFor({ state: 'visible', timeout: 15_000 });
 }
 
 // ---------------------------------------------------------------------------
@@ -42,8 +42,8 @@ test.describe('Homepage', () => {
     await expect(hero).toBeVisible({ timeout: 10_000 });
 
     // Confirm the text content matches what HomePage.jsx renders
-    await expect(hero).toContainText('Next-Gen Tech');
-    await expect(hero).toContainText('& Gear');
+    await expect(hero).toContainText('Better technology');
+    await expect(hero).toContainText('chosen with care');
   });
 
   // -------------------------------------------------------------------------
@@ -54,7 +54,7 @@ test.describe('Homepage', () => {
 
     // Each product card contains an <h3> with the product name.
     // We confirm at least one such heading exists.
-    const productNames = page.locator('h3.font-semibold');
+    const productNames = page.locator('[data-testid="product-card"] h3');
     await expect(productNames.first()).toBeVisible();
 
     // Confirm the count is at least 1
@@ -72,7 +72,7 @@ test.describe('Homepage', () => {
     // HomePage.jsx: <h3 className="text-base font-semibold text-gray-100 ...">
     //   {product.name}
     // </h3>
-    const nameEls = page.locator('h3.font-semibold');
+    const nameEls = page.locator('[data-testid="product-card"] h3');
     const nameCount = await nameEls.count();
     expect(nameCount).toBeGreaterThan(0);
 
@@ -86,7 +86,7 @@ test.describe('Homepage', () => {
     //   ৳{product.price.toLocaleString(...)}
     // </span>
     // We look for spans that start with the Bangladeshi Taka symbol "৳"
-    const priceEls = page.locator('span.font-bold').filter({ hasText: '৳' });
+    const priceEls = page.locator('[data-testid="product-card"] [data-testid="product-price"]');
     const priceCount = await priceEls.count();
     expect(priceCount, 'Expected at least one price element').toBeGreaterThan(0);
 
@@ -109,7 +109,7 @@ test.describe('Homepage', () => {
     //   <Link to={`/product/${product._id}`}>
     //     <h3 ...>{product.name}</h3>
     //   </Link>
-    const firstProductLink = page.locator('h3.font-semibold').first();
+    const firstProductLink = page.locator('[data-testid="product-card"] h3').first();
     await firstProductLink.click();
 
     // After navigation the URL should match /product/<mongodb-id>
@@ -123,14 +123,14 @@ test.describe('Homepage', () => {
     await gotoHomepageAndWaitForProducts(page);
 
     // Record how many product cards are visible before searching
-    const allCards = page.locator('h3.font-semibold');
+    const allCards = page.locator('[data-testid="product-card"]');
     const totalBefore = await allCards.count();
 
     // ---- Type into the Navbar search input ----
     // Navbar.jsx: <input placeholder="Search products..." ...>
     // The search query is stored in StoreContext and read by HomePage.jsx,
     // which then re-fetches from the API with keyword=<searchQuery>.
-    const searchInput = page.getByPlaceholder('Search products...');
+    const searchInput = page.getByPlaceholder('Search gadgets, accessories and more');
     await expect(searchInput).toBeVisible();
 
     // Use a category text that is likely to exist in your DB.
@@ -141,11 +141,11 @@ test.describe('Homepage', () => {
     // HomePage.jsx debounces the fetch by 300 ms, then waits for the API.
     // We wait for the section heading to update to "Search Results for..."
     await expect(
-      page.getByRole('heading', { name: /Search Results for/i })
+      page.getByRole('heading', { name: /Results for/i })
     ).toBeVisible({ timeout: 5_000 });
 
     // Products that match should still be visible (at least 1)
-    const filteredCards = page.locator('h3.font-semibold');
+    const filteredCards = page.locator('[data-testid="product-card"]');
     await expect(filteredCards.first()).toBeVisible();
 
     // ---- Clear search ----
@@ -153,11 +153,11 @@ test.describe('Homepage', () => {
 
     // After clearing, the h2 should revert to "All Products"
     await expect(
-      page.getByRole('heading', { name: 'All Products' })
+      page.getByRole('heading', { name: 'Shop all products' })
     ).toBeVisible({ timeout: 5_000 });
 
     // All products should be back (same or similar count)
-    const afterClearCount = await page.locator('h3.font-semibold').count();
+    const afterClearCount = await page.locator('[data-testid="product-card"]').count();
     expect(afterClearCount).toBeGreaterThanOrEqual(Math.min(totalBefore, 1));
   });
 
@@ -168,12 +168,12 @@ test.describe('Homepage', () => {
     await page.goto('/');
 
     // Navbar.jsx: <nav className="sticky top-0 ...">
-    const navbar = page.locator('nav').first();
+    const navbar = page.getByRole('navigation', { name: 'Primary navigation' });
     await expect(navbar).toBeVisible();
 
     // Navbar.jsx brand link: <span className="... gradient-text">JontroHaat</span>
     // We look for the link that contains this text
-    const brandLink = page.getByRole('link', { name: 'JontroHaat' });
+    const brandLink = page.getByRole('link', { name: 'JontroHaat home' });
     await expect(brandLink).toBeVisible();
 
     // Clicking it should keep us on / (it's a Link to="/")
@@ -213,7 +213,7 @@ test.describe('Homepage', () => {
 
     // Each visible product's category badge should match
     // HomePage.jsx: <div className="text-xs text-brand-400 ... uppercase">{product.category}</div>
-    const categoryBadges = page.locator('div.text-brand-400.font-semibold');
+    const categoryBadges = page.locator('article span.uppercase.tracking-wider');
     const badgeCount = await categoryBadges.count();
 
     if (badgeCount > 0) {
@@ -231,22 +231,22 @@ test.describe('Homepage', () => {
     await gotoHomepageAndWaitForProducts(page);
 
     // Search for something that almost certainly won't match any product
-    const searchInput = page.getByPlaceholder('Search products...');
+    const searchInput = page.getByPlaceholder('Search gadgets, accessories and more');
     await searchInput.fill('zzzzzzzzzzzzzzzzz_no_match');
 
     // HomePage.jsx empty state:
     // <h3>No products found</h3>
     // <p>Try adjusting your search or filters.</p>
     await expect(
-      page.getByRole('heading', { name: 'No products found' })
+      page.getByRole('heading', { name: 'No matching products' })
     ).toBeVisible({ timeout: 6_000 });
 
     await expect(
-      page.getByText('Try adjusting your search or filters.')
+      page.getByText('Try another category or a broader search.')
     ).toBeVisible();
 
     // "Clear Filters" button
-    const clearBtn = page.getByRole('button', { name: 'Clear Filters' });
+    const clearBtn = page.getByRole('button', { name: 'Clear filters' });
     await expect(clearBtn).toBeVisible();
 
     // Clicking it removes the selected category + sort (search is in Navbar,

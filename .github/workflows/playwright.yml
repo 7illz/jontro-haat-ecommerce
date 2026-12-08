@@ -24,10 +24,10 @@ jobs:
 
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v5
 
     - name: Setup Node.js
-      uses: actions/setup-node@v4
+      uses: actions/setup-node@v5
       with:
         node-version: lts/*
 
@@ -50,6 +50,11 @@ jobs:
     - name: Install Playwright Browsers
       run: npx playwright install --with-deps
 
+    - name: Lint and build
+      run: |
+        npm run lint
+        npm run build
+
     - name: Seed deterministic test fixtures
       run: npm run seed:test
 
@@ -68,7 +73,7 @@ jobs:
 
     # 8. Upload test report if tests fail
     - name: Upload Playwright report
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v5
       if: always()
       with:
         name: playwright-report

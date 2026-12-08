@@ -155,13 +155,13 @@ test.describe('Authentication', () => {
 
     // Logout button: <button title="Logout">Logout</button>
     await expect(
-      page.getByRole('button', { name: 'Logout' })
+      page.getByRole('button', { name: 'Log out' })
     ).toBeVisible();
 
     // "Log In" link must NOT be visible when logged in
     // Navbar.jsx (logged-out): <Link to="/login">Log In</Link>
     await expect(
-      page.getByRole('link', { name: 'Log In' })
+      page.getByRole('link', { name: 'Sign in' })
     ).not.toBeVisible();
   });
 
@@ -216,17 +216,17 @@ test.describe('Authentication', () => {
     ).toBeVisible();
 
     // Click the Logout button in the desktop navbar
-    await page.getByRole('button', { name: 'Logout' }).click();
+    await page.getByRole('button', { name: 'Log out' }).click();
 
     // StoreContext.logout() removes token + user from localStorage and sets
     // user state to null → Navbar renders "Log In" link again
     await expect(
-      page.getByRole('link', { name: 'Log In' })
+      page.getByRole('link', { name: 'Sign in' })
     ).toBeVisible({ timeout: 5_000 });
 
     // Logout button should be gone
     await expect(
-      page.getByRole('button', { name: 'Logout' })
+      page.getByRole('button', { name: 'Log out' })
     ).not.toBeVisible();
 
     // Verify localStorage was actually cleared

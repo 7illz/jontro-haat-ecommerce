@@ -90,7 +90,7 @@ test.describe('Admin Panel', () => {
     await expect(page).toHaveURL('/', { timeout: 8_000 });
 
     // Verify we see the storefront hero, not the admin dashboard
-    await expect(page.getByRole('heading', { name: 'Next-Gen Tech' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Better technology/i })).toBeVisible();
   });
 
   // -------------------------------------------------------------------------
@@ -105,7 +105,7 @@ test.describe('Admin Panel', () => {
     await expect(page).toHaveURL('/admin');
 
     // AdminDashboard.jsx header: "Admin Panel"
-    await expect(page.getByRole('heading', { name: 'Admin Panel' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Commerce desk' })).toBeVisible();
   });
 
   // -------------------------------------------------------------------------
@@ -116,7 +116,7 @@ test.describe('Admin Panel', () => {
     await page.goto('/admin');
 
     // DashboardHome.jsx header
-    await expect(page.getByRole('heading', { name: 'Overview', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Dashboard overview', exact: true })).toBeVisible();
 
     // The four main KPI cards (using exact text from DashboardHome.jsx)
     await expect(page.getByText('Total Revenue', { exact: true })).toBeVisible();
@@ -145,7 +145,7 @@ test.describe('Admin Panel', () => {
     await expect(page).toHaveURL('/admin/products');
 
     // AdminProducts.jsx header
-    await expect(page.getByRole('heading', { name: 'Manage Products' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Inventory' })).toBeVisible();
 
     // Check for product table columns
     await expect(page.getByRole('columnheader', { name: 'Product' })).toBeVisible();
@@ -173,7 +173,7 @@ test.describe('Admin Panel', () => {
     await expect(page).toHaveURL('/admin/orders');
 
     // AdminOrders.jsx header
-    await expect(page.getByRole('heading', { name: 'Manage Orders' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Orders' })).toBeVisible();
 
     // Check for order table columns
     await expect(page.getByRole('columnheader', { name: 'Order ID' })).toBeVisible();

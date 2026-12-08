@@ -104,14 +104,14 @@ async function loginAndAddProductToCart(page: Page): Promise<string> {
 
   // Wait for the 300 ms debounce + API fetch in HomePage.jsx to complete
   // Product cards render: <h3 className="... font-semibold">{product.name}</h3>
-  await page.locator('h3.font-semibold').first().waitFor({ state: 'visible', timeout: 15_000 });
+  await page.locator('[data-testid="product-card"] h3').first().waitFor({ state: 'visible', timeout: 15_000 });
 
   // Read the name before clicking so we can assert on it later
-  const productName = (await page.locator('h3.font-semibold').first().textContent())?.trim() ?? '';
+  const productName = (await page.locator('[data-testid="product-card"] h3').first().textContent())?.trim() ?? '';
 
   // Click the name link → ProductPage
   // HomePage.jsx: <Link to={`/product/${product._id}`}><h3 ...>{product.name}</h3></Link>
-  await page.locator('h3.font-semibold').first().click();
+  await page.locator('[data-testid="product-card"] h3').first().click();
   await expect(page).toHaveURL(/\/product\/[a-f0-9]{24}/, { timeout: 8_000 });
 
   // Click "Add to Cart"
@@ -184,7 +184,7 @@ test.describe('Checkout', () => {
 
     // CheckoutPage.jsx: <h1>Checkout</h1>
     await expect(
-      page.getByRole('heading', { name: 'Checkout' })
+      page.getByRole('heading', { name: 'Complete your order' })
     ).toBeVisible({ timeout: 8_000 });
 
     // Should NOT be redirected away
@@ -199,7 +199,7 @@ test.describe('Checkout', () => {
     await page.goto('/checkout');
 
     await expect(
-      page.getByRole('heading', { name: 'Checkout' })
+      page.getByRole('heading', { name: 'Complete your order' })
     ).toBeVisible({ timeout: 8_000 });
 
     // ---- Section headings ----
@@ -259,7 +259,7 @@ test.describe('Checkout', () => {
 
     await page.goto('/checkout');
     await expect(
-      page.getByRole('heading', { name: 'Checkout' })
+      page.getByRole('heading', { name: 'Complete your order' })
     ).toBeVisible({ timeout: 8_000 });
 
     // Fill in the shipping form
@@ -309,7 +309,7 @@ test.describe('Checkout', () => {
 
     await page.goto('/checkout');
     await expect(
-      page.getByRole('heading', { name: 'Checkout' })
+      page.getByRole('heading', { name: 'Complete your order' })
     ).toBeVisible({ timeout: 8_000 });
 
     await fillShippingForm(page);
@@ -326,7 +326,7 @@ test.describe('Checkout', () => {
     //
     // The toast auto-dismisses after 3 seconds (StoreContext.showToast),
     // so we need to catch it quickly.
-    const toast = page.getByText('Order placed successfully! 🎉');
+    const toast = page.getByText('Order placed successfully!');
     await expect(toast).toBeVisible({ timeout: 8_000 });
   });
 
@@ -337,7 +337,7 @@ test.describe('Checkout', () => {
     await loginAndAddProductToCart(page);
 
     // Confirm cart is not empty before checkout
-    const cartBadge = page.locator('nav a[href="/cart"]:visible span').filter({ hasText: /^\d+$/ });
+    const cartBadge = page.locator('button[aria-label^="Open cart"] span').filter({ hasText: /^\d+$/ });
     await expect(cartBadge).toBeVisible({ timeout: 5_000 });
 
     // Mock the order API
@@ -355,7 +355,7 @@ test.describe('Checkout', () => {
 
     await page.goto('/checkout');
     await expect(
-      page.getByRole('heading', { name: 'Checkout' })
+      page.getByRole('heading', { name: 'Complete your order' })
     ).toBeVisible({ timeout: 8_000 });
 
     await fillShippingForm(page);
@@ -406,7 +406,7 @@ test.describe('Checkout', () => {
     await page.goto('/checkout');
 
     await expect(
-      page.getByRole('heading', { name: 'Checkout' })
+      page.getByRole('heading', { name: 'Complete your order' })
     ).toBeVisible({ timeout: 8_000 });
 
     // CheckoutPage.jsx: <h2>Order Summary</h2>
@@ -452,7 +452,7 @@ test.describe('Checkout', () => {
 
     await page.goto('/checkout');
     await expect(
-      page.getByRole('heading', { name: 'Checkout' })
+      page.getByRole('heading', { name: 'Complete your order' })
     ).toBeVisible({ timeout: 8_000 });
 
     await fillShippingForm(page);

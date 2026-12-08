@@ -32,7 +32,7 @@ export function Rating({ value = 0, count, size = 'md', className = '', label })
 
 export function Price({ amount, compareAt, className = '' }) {
   const format = (value) => `৳${Number(value || 0).toLocaleString('en-BD', { maximumFractionDigits: 2 })}`;
-  return <span className={`inline-flex flex-wrap items-baseline gap-2 ${className}`}>
+  return <span data-testid="product-price" className={`inline-flex flex-wrap items-baseline gap-2 ${className}`}>
     <span className="font-display text-xl font-semibold text-foreground">{format(amount)}</span>
     {Number(compareAt) > Number(amount) && <del className="text-sm text-foreground-muted">{format(compareAt)}</del>}
   </span>;

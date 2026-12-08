@@ -77,7 +77,7 @@ async function clearSessionAndCart(page: Page) {
  * HomePage.jsx debounces the product fetch by 300 ms, so we wait for an h3.
  */
 async function waitForProducts(page: Page) {
-  await page.locator('h3.font-semibold').first().waitFor({ state: 'visible', timeout: 15_000 });
+  await page.locator('[data-testid="product-card"] h3').first().waitFor({ state: 'visible', timeout: 15_000 });
 }
 
 // ---------------------------------------------------------------------------
@@ -109,8 +109,8 @@ async function loginAndAddProductToCart(page: Page): Promise<string> {
 
   // 3. Click the first product name link to open its ProductPage
   //    HomePage.jsx: <Link to={`/product/${product._id}`}><h3 ...>{product.name}</h3></Link>
-  const firstProductName = await page.locator('h3.font-semibold').first().textContent();
-  await page.locator('h3.font-semibold').first().click();
+  const firstProductName = await page.locator('[data-testid="product-card"] h3').first().textContent();
+  await page.locator('[data-testid="product-card"] h3').first().click();
 
   // Confirm we're on the product detail page
   await expect(page).toHaveURL(/\/product\/[a-f0-9]{24}/, { timeout: 8_000 });
@@ -148,7 +148,7 @@ test.describe('Shopping Cart', () => {
     //
     // Navbar.jsx: the badge span is only rendered when cartCount > 0.
     // It has class: "absolute -top-2 -right-2.5 ... rounded-full"
-    const cartBadge = page.locator('nav a[href="/cart"]:visible span').filter({
+    const cartBadge = page.locator('button[aria-label^="Open cart"] span').filter({
       hasText: /^\d+$/,   // contains only digits
     });
     await expect(cartBadge).toBeVisible({ timeout: 5_000 });
@@ -172,11 +172,11 @@ test.describe('Shopping Cart', () => {
 
     // Navbar.jsx: badge only renders when cartCount > 0.
     // Confirm it is NOT visible before we add anything.
-    const cartBadge = page.locator('nav a[href="/cart"]:visible span').filter({ hasText: /^\d+$/ });
+    const cartBadge = page.locator('button[aria-label^="Open cart"] span').filter({ hasText: /^\d+$/ });
     await expect(cartBadge).not.toBeVisible();
 
     // Open the first product page and add to cart
-    await page.locator('h3.font-semibold').first().click();
+    await page.locator('[data-testid="product-card"] h3').first().click();
     await expect(page).toHaveURL(/\/product\/[a-f0-9]{24}/, { timeout: 8_000 });
 
     const addToCartBtn = page.getByRole('button', { name: 'Add to Cart' });
@@ -224,25 +224,24 @@ test.describe('Shopping Cart', () => {
     // </select>
     //
     // The select sits inside a flex div: "flex items-center bg-white/5 rounded-xl border border-white/10 p-1"
-    const qtySelect = page.locator('select').first();
-    await expect(qtySelect).toBeVisible({ timeout: 5_000 });
+    const increaseButton = page.getByRole('button', { name: 'Increase quantity' }).first();
+    await expect(increaseButton).toBeVisible({ timeout: 5_000 });
 
     // Read available options — skip if only qty=1 available (countInStock === 1)
-    const options = await qtySelect.locator('option').all();
-    if (options.length < 2) {
+    if (await increaseButton.isDisabled()) {
       test.skip();
       return;
     }
 
     // Select qty = 2
-    await qtySelect.selectOption('2');
+    await increaseButton.click();
 
     // The select's displayed value should now be "2"
-    await expect(qtySelect).toHaveValue('2');
+    await expect(page.getByText('2', { exact: true }).first()).toBeVisible();
 
     // StoreContext recalculates cartCount = sum of all qtys.
     // The Navbar badge should now show "2".
-    const cartBadge = page.locator('nav a[href="/cart"]:visible span').filter({ hasText: /^\d+$/ });
+    const cartBadge = page.locator('button[aria-label^="Open cart"] span').filter({ hasText: /^\d+$/ });
     await expect(cartBadge).toHaveText('2', { timeout: 5_000 });
 
     // The Order Summary subtotal text should reflect 2 items:
@@ -283,7 +282,7 @@ test.describe('Shopping Cart', () => {
     ).not.toBeVisible();
 
     // Navbar badge should be gone (cartCount === 0)
-    const cartBadge = page.locator('nav a[href="/cart"]:visible span').filter({ hasText: /^\d+$/ });
+    const cartBadge = page.locator('button[aria-label^="Open cart"] span').filter({ hasText: /^\d+$/ });
     await expect(cartBadge).not.toBeVisible();
   });
 
