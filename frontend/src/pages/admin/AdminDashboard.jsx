@@ -19,10 +19,9 @@ export default function AdminDashboard() {
       {/* Sidebar Navigation */}
       <aside className="w-full shrink-0 border-b border-border bg-surface-raised flex relative z-20 md:w-64 md:flex-col md:border-b-0 md:border-r">
         <div className="hidden p-6 border-b border-border md:block">
-          <h2 className="font-display text-2xl font-semibold tracking-tight flex items-center gap-2">
-            <div className="w-3 h-3 rounded-full bg-primary" />
-            Admin Panel
-          </h2>
+          <p className="text-xs font-semibold uppercase tracking-[.2em] text-primary">JontroHaat</p>
+          <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight">Commerce desk</h2>
+          <p className="mt-2 text-xs text-foreground-muted">Inventory, orders and support</p>
         </div>
         
         <nav className="flex flex-1 gap-1 overflow-x-auto p-2 md:mt-4 md:block md:space-y-2 md:overflow-y-auto md:p-4">

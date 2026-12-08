@@ -61,10 +61,9 @@ export default function DashboardHome() {
   return (
     <div className="space-y-8 animate-fade-in relative z-10 pb-12">
       <div>
-        <h1 className="text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-gray-100 to-gray-500 tracking-tight">
-          Overview
-        </h1>
-        <p className="text-gray-400 mt-2 font-medium">System diagnostics and real-time metrics.</p>
+        <p className="text-xs font-semibold uppercase tracking-[.2em] text-primary">Operations</p>
+        <h1 className="mt-2 font-display text-4xl font-semibold text-foreground tracking-tight">Dashboard overview</h1>
+        <p className="text-foreground-muted mt-2">A clear view of sales, fulfilment, and inventory.</p>
       </div>
 
       {/* Enhanced Top Level Metrics */}

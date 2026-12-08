@@ -78,9 +78,9 @@ export default function AdminChat() {
       {/* Sidebar: Chat List */}
       <div className="w-1/3 border-r border-gray-800 bg-gray-900/60 backdrop-blur-md flex flex-col">
         <div className="p-6 border-b border-gray-800 bg-gray-900/80">
-          <h2 className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-gray-100 to-gray-400 flex items-center">
+          <h2 className="font-display text-xl font-semibold text-foreground flex items-center">
             <MessageSquare className="w-6 h-6 mr-3 text-green-500" />
-            Active Support
+            Customer support
           </h2>
         </div>
         

@@ -394,3 +394,26 @@
 [data-theme='light'] .bg-gray-950, [data-theme='light'] .bg-gray-900 { background-color: rgb(var(--color-canvas)); }
 [data-theme='light'] .border-gray-800, [data-theme='light'] .border-white\/10, [data-theme='light'] .border-white\/5 { border-color: rgb(var(--color-border)); }
 [data-theme='light'] .bg-white\/5 { background-color: rgb(var(--color-surface-muted)); }
+
+/* Admin workspace normalization for the dashboard, tables, forms and dialogs. */
+.admin-shell { background-image: none; }
+.admin-shell::before { display: none; }
+.admin-shell .bg-gray-950, .admin-shell .bg-gray-950\/50 { background-color: rgb(var(--color-canvas)); }
+.admin-shell .bg-gray-900, .admin-shell .bg-gray-900\/50, .admin-shell .bg-gray-900\/60, .admin-shell .bg-gray-900\/80, .admin-shell .bg-gray-900\/90, .admin-shell .bg-gray-900\/95 { background-color: rgb(var(--color-surface-raised) / .96); }
+.admin-shell .bg-gray-800, .admin-shell .bg-gray-800\/30, .admin-shell .bg-gray-800\/50, .admin-shell .bg-gray-800\/80, .admin-shell .bg-gray-700 { background-color: rgb(var(--color-surface-muted)); }
+.admin-shell .border-gray-700, .admin-shell .border-gray-800, .admin-shell .border-gray-800\/50 { border-color: rgb(var(--color-border)); }
+.admin-shell .divide-gray-800 > :not([hidden]) ~ :not([hidden]), .admin-shell .divide-gray-800\/50 > :not([hidden]) ~ :not([hidden]) { border-color: rgb(var(--color-border)); }
+.admin-shell .text-gray-100, .admin-shell .text-gray-200, .admin-shell .text-gray-300 { color: rgb(var(--color-foreground)); }
+.admin-shell .text-gray-400, .admin-shell .text-gray-500, .admin-shell .text-gray-600 { color: rgb(var(--color-foreground-muted)); }
+.admin-shell .text-transparent { color: rgb(var(--color-foreground)); background: none; -webkit-text-fill-color: currentColor; }
+.admin-shell .shadow-xl, .admin-shell .shadow-2xl { box-shadow: 0 12px 32px rgb(15 23 42 / .08); }
+.admin-shell input, .admin-shell select, .admin-shell textarea { background-color: rgb(var(--color-surface)); border-color: rgb(var(--color-border)); color: rgb(var(--color-foreground)); }
+.admin-shell input:focus, .admin-shell select:focus, .admin-shell textarea:focus { border-color: rgb(var(--color-primary)); box-shadow: 0 0 0 3px rgb(var(--color-primary) / .16); }
+.admin-shell .bg-green-500 { background-color: rgb(var(--color-primary)); color: rgb(var(--color-primary-foreground)); }
+.admin-shell .hover\:bg-green-400:hover { background-color: rgb(var(--color-primary-hover)); }
+.admin-shell .text-green-400, .admin-shell .text-green-500, .admin-shell .text-blue-400, .admin-shell .text-blue-500 { color: rgb(var(--color-primary)); }
+.admin-shell table { border-collapse: separate; border-spacing: 0; }
+.admin-shell thead { background-color: rgb(var(--color-surface-muted) / .75) !important; }
+.admin-shell tbody tr:hover { background-color: rgb(var(--color-surface-muted) / .65) !important; }
+.admin-shell th { letter-spacing: .08em; }
+.admin-shell [class*="blur-[100px]"] { display: none; }

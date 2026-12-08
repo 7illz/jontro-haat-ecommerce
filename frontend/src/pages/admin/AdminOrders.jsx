@@ -28,10 +28,9 @@ export default function AdminOrders() {
       {/* Header */}
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h1 className="text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-gray-100 to-gray-500 tracking-tight">
-            Manage Orders
-          </h1>
-          <p className="text-gray-400 mt-1 font-medium">Review and process customer orders.</p>
+          <p className="text-xs font-semibold uppercase tracking-[.2em] text-primary">Fulfilment</p>
+          <h1 className="mt-2 font-display text-4xl font-semibold text-foreground tracking-tight">Orders</h1>
+          <p className="text-foreground-muted mt-1">Review purchases and keep deliveries moving.</p>
         </div>
       </div>
 

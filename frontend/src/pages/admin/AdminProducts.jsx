@@ -118,10 +118,9 @@ export default function AdminProducts() {
     <div className="relative space-y-6 animate-fade-in relative z-10">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
         <div>
-          <h1 className="text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-gray-100 to-gray-500 tracking-tight">
-            Manage Products
-          </h1>
-          <p className="text-gray-400 mt-1 font-medium">Add, edit, or remove inventory.</p>
+          <p className="text-xs font-semibold uppercase tracking-[.2em] text-primary">Catalog</p>
+          <h1 className="mt-2 font-display text-4xl font-semibold text-foreground tracking-tight">Inventory</h1>
+          <p className="text-foreground-muted mt-1">Add, edit, or remove products from the storefront.</p>
         </div>
         <div className="flex flex-col sm:flex-row items-center gap-4 w-full md:w-auto">
           <div className="relative w-full sm:w-64">
